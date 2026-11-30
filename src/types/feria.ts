@@ -28,6 +28,6 @@ export type Feria = {
   acepta_cambios?: boolean;
   orden: number | null;
   // Tamaño de la card en la home. En Supabase es un enum `tamano_feria`
-  // ('normal' por defecto). Puede faltar si la columna todavía no existe.
-  tamano?: 'normal' | 'grande';
+  // ('chica' | 'normal' | 'grande'; 'normal' por defecto). Puede faltar si la columna todavía no existe.
+  tamano?: 'chica' | 'normal' | 'grande';
 };

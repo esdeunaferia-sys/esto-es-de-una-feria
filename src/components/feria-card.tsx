@@ -10,49 +10,60 @@ import { cuandoAbre } from '@/utils/dias';
 // Cada card es un link de verdad a la ficha (en la web, un <a href="/feria/...">):
 // Google puede seguirlo y se puede abrir en otra pestaña con Ctrl+clic o la ruedita.
 // Solo pasamos el slug: la ficha busca el resto de los datos en Supabase.
+//
+// Tres tamaños (columna `tamano` en Supabase):
+//   grande: foto de 320px y nombre más grande, para destacarla
+//   normal: foto de 160px con todos los datos
+//   chica:  foto de 90px y solo nombre, dirección y días (sin badges, precios ni chips)
 export function FeriaCard({ feria }: { feria: Feria }) {
   const cuando = cuandoAbre(feria);
+  const grande = feria.tamano === 'grande';
+  const chica = feria.tamano === 'chica';
+  const estiloFoto = [
+    styles.imagenPortada,
+    grande && styles.imagenPortadaGrande,
+    chica && styles.imagenPortadaChica,
+  ];
 
   return (
     <Link href={{ pathname: '/feria/[slug]', params: { slug: feria.slug } }} asChild>
       <TouchableOpacity style={styles.cardFeria}>
-        {/* Las ferias "grande" tienen la foto más alta y el nombre más grande */}
         {feria.foto_perfil ? (
           <Image
             source={{ uri: feria.foto_perfil }}
-            style={[styles.imagenPortada, feria.tamano === 'grande' && styles.imagenPortadaGrande]}
+            style={estiloFoto}
             contentFit="cover"
             transition={200} // aparece con un fundido suave de 0,2 segundos
             alt={feria.nombre}
           />
         ) : (
-          <View
-            style={[
-              styles.imagenPortada,
-              feria.tamano === 'grande' && styles.imagenPortadaGrande,
-              styles.imagenPlaceholder,
-            ]}
-          >
+          <View style={[estiloFoto, styles.imagenPlaceholder]}>
             <Text style={styles.sinImagenTexto}>Sin imagen</Text>
           </View>
         )}
 
-        <View style={styles.cardContenido}>
-          <View style={styles.cardHeader}>
-            <Text style={[styles.nombreFeria, feria.tamano === 'grande' && styles.nombreFeriaGrande]}>
+        <View style={[styles.cardContenido, chica && styles.cardContenidoChica]}>
+          <View style={[styles.cardHeader, chica && styles.cardHeaderChica]}>
+            <Text
+              style={[
+                styles.nombreFeria,
+                grande && styles.nombreFeriaGrande,
+                chica && styles.nombreFeriaChica,
+              ]}
+            >
               {feria.nombre}
             </Text>
-            <BadgesFeria feria={feria} tamano="chico" style={styles.badgesCard} />
+            {!chica && <BadgesFeria feria={feria} tamano="chico" style={styles.badgesCard} />}
           </View>
 
           <Text style={styles.infoText}>📍 {feria.direccion} ({feria.barrio})</Text>
           {cuando ? <Text style={styles.infoText}>🗓️ {cuando}</Text> : null}
-          {feria.precio && feria.precio.length > 0 && (
+          {!chica && feria.precio && feria.precio.length > 0 && (
             <Text style={styles.infoText}>🏷️ Precios: {feria.precio.join(', ')}</Text>
           )}
 
           {/* El Instagram y el WhatsApp no van en la card: están como botones en la ficha */}
-          {feria.tipo && feria.tipo.length > 0 && (
+          {!chica && feria.tipo && feria.tipo.length > 0 && (
             <View style={styles.tagsContainer}>
               {feria.tipo.map((tipo, index) => (
                 <View key={`${tipo}-${index}`} style={styles.tag}><Text style={styles.tagText}>{tipo}</Text></View>
@@ -84,6 +95,9 @@ const styles = StyleSheet.create({
   imagenPortadaGrande: {
     height: 320, // el doble que la normal
   },
+  imagenPortadaChica: {
+    height: 90,
+  },
   imagenPlaceholder: {
     backgroundColor: '#EDF2F7',
     justifyContent: 'center',
@@ -92,11 +106,18 @@ const styles = StyleSheet.create({
   cardContenido: {
     padding: 16,
   },
+  cardContenidoChica: {
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     marginBottom: 8,
+  },
+  cardHeaderChica: {
+    marginBottom: 4,
   },
   nombreFeria: {
     fontSize: 18,
@@ -107,6 +128,9 @@ const styles = StyleSheet.create({
   },
   nombreFeriaGrande: {
     fontSize: 22,
+  },
+  nombreFeriaChica: {
+    fontSize: 15,
   },
   // Badges de la card: a la derecha del nombre
   badgesCard: {
