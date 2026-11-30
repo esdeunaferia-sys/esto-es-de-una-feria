@@ -26,6 +26,9 @@ export type Feria = {
   acepta_donaciones?: boolean;
   // false por defecto. Puede faltar si la columna todavía no existe.
   acepta_cambios?: boolean;
+  // La feria destacada del mes (borde y resplandor dorados en la card, y va primera).
+  // false por defecto. Puede faltar si la columna todavía no existe.
+  destacada?: boolean;
   orden: number | null;
   // Tamaño de la card en la home. En Supabase es un enum `tamano_feria`
   // ('chica' | 'normal' | 'grande'; 'normal' por defecto). Puede faltar si la columna todavía no existe.

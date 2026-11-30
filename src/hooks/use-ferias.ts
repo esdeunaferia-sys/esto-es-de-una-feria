@@ -25,13 +25,16 @@ async function pedirFerias(): Promise<Feria[] | null> {
   }
 }
 
-// Primero las grandes, después las normales y al final las chicas. Dentro de cada
-// tamaño se mantiene el orden que vino de Supabase (columna `orden`, después las más nuevas).
+// Primero la destacada del mes, después las grandes, las normales y al final las chicas.
+// Dentro de cada grupo se mantiene el orden que vino de Supabase (columna `orden`,
+// después las más nuevas).
 const PRIORIDAD_TAMANO = { grande: 0, normal: 1, chica: 2 };
+function prioridad(f: Feria): number {
+  if (f.destacada === true) return -1;
+  return PRIORIDAD_TAMANO[f.tamano ?? 'normal'];
+}
 function ordenarPorTamano(ferias: Feria[]): Feria[] {
-  return [...ferias].sort(
-    (a, b) => PRIORIDAD_TAMANO[a.tamano ?? 'normal'] - PRIORIDAD_TAMANO[b.tamano ?? 'normal'],
-  );
+  return [...ferias].sort((a, b) => prioridad(a) - prioridad(b));
 }
 
 // Las ferias de la home. Las pide una vez al abrir la pantalla.

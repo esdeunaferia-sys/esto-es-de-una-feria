@@ -15,6 +15,7 @@ import { cuandoAbre } from '@/utils/dias';
 //   grande: foto de 320px y nombre más grande, para destacarla
 //   normal: foto de 160px con todos los datos
 //   chica:  foto de 90px y solo nombre, dirección y días (sin badges, precios ni chips)
+// La feria `destacada` (una por mes) además lleva borde y resplandor dorados.
 export function FeriaCard({ feria }: { feria: Feria }) {
   const cuando = cuandoAbre(feria);
   const grande = feria.tamano === 'grande';
@@ -27,7 +28,11 @@ export function FeriaCard({ feria }: { feria: Feria }) {
 
   return (
     <Link href={{ pathname: '/feria/[slug]', params: { slug: feria.slug } }} asChild>
-      <TouchableOpacity style={styles.cardFeria}>
+      {/* Adentro de un Link con asChild, Expo Router pide UN estilo y no una lista:
+          por eso `StyleSheet.flatten` combina el normal y el dorado en uno solo */}
+      <TouchableOpacity
+        style={StyleSheet.flatten([styles.cardFeria, feria.destacada === true && styles.cardDestacada])}
+      >
         {feria.foto_perfil ? (
           <Image
             source={{ uri: feria.foto_perfil }}
@@ -83,6 +88,11 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     // Sombra sutil multiplataforma (iOS, Android y web) para despegar la card del fondo
     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04)',
+  },
+  // Dorado: un aro de 2px y un resplandor, los dos hechos con sombra (boxShadow).
+  // Así no cambia el tamaño de la card ni hay que tocar las esquinas de la foto.
+  cardDestacada: {
+    boxShadow: '0 0 0 2px #D4AF37, 0 4px 18px rgba(212, 175, 55, 0.55)',
   },
   imagenPortada: {
     width: '100%',
