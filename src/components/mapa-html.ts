@@ -50,6 +50,8 @@ export function armarHtmlMapa(ferias: Feria[]): string {
           .globito-info { padding: 10px 12px 12px; }
           .globito-nombre { font-size: 15px; font-weight: 700; color: #1A202C; margin-bottom: 4px; }
           .globito-dato { font-size: 12px; color: #4A5568; margin-top: 2px; }
+          /* Pin rosa: sin el fondo y el borde blancos que Leaflet pone a los íconos propios */
+          .pin-feria { background: none; border: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3)); }
           .globito-boton { display: block; width: 100%; margin-top: 10px; padding: 8px; border: none;
             border-radius: 8px; background: #3182CE; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
         </style>
@@ -82,6 +84,20 @@ export function armarHtmlMapa(ferias: Feria[]): string {
             return el;
           }
 
+          // Pin rosa en forma de gota (SVG). La punta de abajo marca el lugar exacto.
+          var iconoFeria = L.divIcon({
+            className: 'pin-feria',
+            html:
+              '<svg width="30" height="42" viewBox="-1 -1 32 44" xmlns="http://www.w3.org/2000/svg">' +
+              '<path d="M15 0C6.7 0 0 6.7 0 15c0 11.2 15 27 15 27s15-15.8 15-27C30 6.7 23.3 0 15 0z"' +
+              ' fill="#D53F8C" stroke="#FFFFFF" stroke-width="1.5"/>' +
+              '<circle cx="15" cy="15" r="5.5" fill="#FFFFFF"/>' +
+              '</svg>',
+            iconSize: [30, 42],
+            iconAnchor: [15, 42], // la punta del pin
+            popupAnchor: [0, -38], // el globito se abre arriba del pin
+          });
+
           var ferias = ${datosMapaJson};
           var puntos = []; // posición de cada pin, para encuadrar el mapa al final
           ferias.forEach(function(f) {
@@ -106,7 +122,7 @@ export function armarHtmlMapa(ferias: Feria[]): string {
             info.appendChild(boton);
             globito.appendChild(info);
 
-            var marcador = L.marker([f.lat, f.lng]).addTo(map).bindPopup(globito, { minWidth: 220, maxWidth: 220 });
+            var marcador = L.marker([f.lat, f.lng], { icon: iconoFeria }).addTo(map).bindPopup(globito, { minWidth: 220, maxWidth: 220 });
             marcador.on('popupopen', function() {
               if (foto && !foto.getAttribute('src')) foto.src = f.foto;
             });
