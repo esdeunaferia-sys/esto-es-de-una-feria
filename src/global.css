@@ -8,34 +8,6 @@
   --font-serif: Georgia, 'Times New Roman', serif;
 }
 
-#feria-masonry {
-  display: block;
-  column-count: 1;
-  column-gap: 16px;
-}
-
-#feria-masonry > * {
-  break-inside: avoid;
-}
-
-@media (min-width: 560px) {
-  #feria-masonry {
-    column-count: 2;
-  }
-}
-
-@media (min-width: 900px) {
-  #feria-masonry {
-    column-count: 3;
-  }
-}
-
-@media (min-width: 1280px) {
-  #feria-masonry {
-    column-count: 4;
-  }
-}
-
 /* Encabezado de la home en pantallas anchas: filtros | título | "Sumá tu feria".
    En el celu (y en la app nativa) queda en columna, como está en index.tsx.
    `order` cambia el orden en que se ven sin cambiar el código. */

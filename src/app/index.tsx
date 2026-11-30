@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EncabezadoHome, type Vista } from '@/components/encabezado-home';
 import { FeriaCard } from '@/components/feria-card';
+import { GrillaFerias } from '@/components/grilla-ferias';
 import { MapaFerias } from '@/components/mapa-ferias';
 import { useFerias } from '@/hooks/use-ferias';
 import { useFiltros } from '@/hooks/use-filtros';
@@ -70,11 +71,7 @@ export default function HomeScreen() {
               {feriasFiltradas.length === 0 ? (
                 emptyList
               ) : (
-                <View style={styles.listaWeb} nativeID="feria-masonry">
-                  {feriasFiltradas.map((f) => (
-                    <FeriaCard key={f.id} feria={f} />
-                  ))}
-                </View>
+                <GrillaFerias ferias={feriasFiltradas} />
               )}
             </View>
           </ScrollView>
@@ -133,9 +130,6 @@ const styles = StyleSheet.create({
   },
   itemLista: {
     paddingHorizontal: 16,
-  },
-  listaWeb: {
-    width: '100%',
   },
   emptyContainer: {
     alignItems: 'center',
