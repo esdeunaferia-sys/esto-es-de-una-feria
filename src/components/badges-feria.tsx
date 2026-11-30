@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import type { Feria } from '@/types/feria';
+import { modalidadDe, type Feria } from '@/types/feria';
 
 // Los badges de una feria, en el mismo orden en la card de la home y en la ficha:
 // 🛍️ Compra ropa → 🤝 Acepta donaciones → 🔄 Acepta cambios → modalidad.
@@ -22,9 +22,8 @@ function badgesDe(feria: Feria): { texto: string; color: Color }[] {
   if (feria.compra_ropa === true) badges.push({ texto: '🛍️ Compra ropa', color: 'azul' });
   if (feria.acepta_donaciones === true) badges.push({ texto: '🤝 Acepta donaciones', color: 'rosa' });
   if (feria.acepta_cambios === true) badges.push({ texto: '🔄 Acepta cambios', color: 'naranja' });
-  if (feria.modalidad && feria.modalidad.length > 0) {
-    badges.push({ texto: feria.modalidad.join(' / '), color: 'verde' });
-  }
+  const modalidad = modalidadDe(feria);
+  if (modalidad) badges.push({ texto: modalidad, color: 'verde' });
   return badges;
 }
 

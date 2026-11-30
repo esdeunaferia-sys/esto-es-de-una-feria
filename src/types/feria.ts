@@ -14,7 +14,10 @@ export type Feria = {
   // Texto libre con datos extra (ej: "Una vestuarista te asesora").
   // Puede faltar si la columna todavía no existe.
   observaciones?: string | null;
-  modalidad: string[] | null;
+  // Un solo valor del enum `modalidad_feria` (ej: 'Showroom fijo'). Antes era una lista
+  // (['Showroom fijo']); se acepta igual por si llega en el formato viejo. Leerla siempre
+  // con `modalidadDe(feria)`.
+  modalidad: string | string[] | null;
   precio: string[] | null;
   tipo: string[] | null;
   instagram: string | null;
@@ -34,3 +37,11 @@ export type Feria = {
   // ('chica' | 'normal' | 'grande'; 'normal' por defecto). Puede faltar si la columna todavía no existe.
   tamano?: 'chica' | 'normal' | 'grande';
 };
+
+// La modalidad de una feria como texto, venga en el formato nuevo ('Showroom fijo')
+// o en el viejo (['Showroom fijo']). Devuelve null si no tiene.
+export function modalidadDe(feria: Feria): string | null {
+  const m = feria.modalidad;
+  if (Array.isArray(m)) return m[0] ?? null;
+  return m || null;
+}

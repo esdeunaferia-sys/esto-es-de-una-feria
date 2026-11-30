@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import type { OpcionFiltro } from '@/components/filtro-chips';
-import type { Feria } from '@/types/feria';
+import { modalidadDe, type Feria } from '@/types/feria';
 import { DIAS_SEMANA } from '@/utils/dias';
 
 // Todo lo de los filtros de la home: qué está marcado, qué opciones hay,
@@ -70,7 +70,7 @@ export function useFiltros(ferias: Feria[]) {
           coincideAlguna(marcados.barrios, [f.barrio]) &&
           coincideAlguna(marcados.precios, f.precio) &&
           coincideAlguna(marcados.tipos, f.tipo) &&
-          coincideAlguna(marcados.modalidades, f.modalidad) &&
+          coincideAlguna(marcados.modalidades, [modalidadDe(f)]) &&
           coincideAlguna(marcados.extras, extrasDe(f)),
       ),
     [ferias, marcados],
@@ -98,7 +98,7 @@ export function useFiltros(ferias: Feria[]) {
     {
       clave: 'modalidades',
       titulo: '🏢 Modalidad',
-      opciones: comoOpciones(ordenarAlfabetico(ferias.flatMap((f) => f.modalidad || []))),
+      opciones: comoOpciones(ordenarAlfabetico(ferias.map((f) => modalidadDe(f)))),
     },
     { clave: 'extras', titulo: '✨ Extras', opciones: OPCIONES_EXTRAS },
   ];
