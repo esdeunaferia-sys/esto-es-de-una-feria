@@ -33,10 +33,18 @@ export type Feria = {
   // false por defecto. Puede faltar si la columna todavía no existe.
   destacada?: boolean;
   orden: number | null;
+  // Si se muestra en el sitio. La home y las fichas solo ven las activas;
+  // el administrador (/admin) ve todas.
+  activa: boolean;
   // Tamaño de la card en la home. En Supabase es un enum `tamano_feria`
   // ('chica' | 'normal' | 'grande'; 'normal' por defecto). Puede faltar si la columna todavía no existe.
   tamano?: 'chica' | 'normal' | 'grande';
 };
+
+// Valores fijos de algunas columnas. Las modalidades tienen que coincidir con el
+// enum `modalidad_feria` de Supabase (si se agrega una allá, sumarla acá).
+export const PRECIOS = ['$', '$$', '$$$', '$$$$', '$$$$$'];
+export const MODALIDADES = ['Local a la calle', 'Showroom fijo', 'Online', 'Taller'];
 
 // La modalidad de una feria como texto, venga en el formato nuevo ('Showroom fijo')
 // o en el viejo (['Showroom fijo']). Devuelve null si no tiene.

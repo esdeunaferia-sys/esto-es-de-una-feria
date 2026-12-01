@@ -5,6 +5,15 @@ import { cuandoAbre } from '@/utils/dias';
 // celu (mapa-ferias.tsx, con WebView): el HTML de Leaflet + OpenStreetMap y cómo
 // leer el mensaje que manda el globito al tocar "Ver feria →".
 
+// Pin rosa en forma de gota (SVG), 30×42. La punta de abajo marca el lugar exacto.
+// Lo usan el mapa de la home y el del administrador (admin/mapa-ubicacion.web.tsx).
+export const SVG_PIN_FERIA =
+  '<svg width="30" height="42" viewBox="-1 -1 32 44" xmlns="http://www.w3.org/2000/svg">' +
+  '<path d="M15 0C6.7 0 0 6.7 0 15c0 11.2 15 27 15 27s15-15.8 15-27C30 6.7 23.3 0 15 0z"' +
+  ' fill="#D53F8C" stroke="#FFFFFF" stroke-width="1.5"/>' +
+  '<circle cx="15" cy="15" r="5.5" fill="#FFFFFF"/>' +
+  '</svg>';
+
 // Solo las ferias que tienen coordenadas cargadas
 export function conCoordenadas(ferias: Feria[]): Feria[] {
   return ferias.filter((f) => f.lat !== null && f.lng !== null);
@@ -87,12 +96,7 @@ export function armarHtmlMapa(ferias: Feria[]): string {
           // Pin rosa en forma de gota (SVG). La punta de abajo marca el lugar exacto.
           var iconoFeria = L.divIcon({
             className: 'pin-feria',
-            html:
-              '<svg width="30" height="42" viewBox="-1 -1 32 44" xmlns="http://www.w3.org/2000/svg">' +
-              '<path d="M15 0C6.7 0 0 6.7 0 15c0 11.2 15 27 15 27s15-15.8 15-27C30 6.7 23.3 0 15 0z"' +
-              ' fill="#D53F8C" stroke="#FFFFFF" stroke-width="1.5"/>' +
-              '<circle cx="15" cy="15" r="5.5" fill="#FFFFFF"/>' +
-              '</svg>',
+            html: ${JSON.stringify(SVG_PIN_FERIA)},
             iconSize: [30, 42],
             iconAnchor: [15, 42], // la punta del pin
             popupAnchor: [0, -38], // el globito se abre arriba del pin

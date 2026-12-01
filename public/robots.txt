@@ -1,5 +1,6 @@
-# Todo el sitio se puede indexar. Abajo, la lista de páginas para los buscadores.
+# Todo el sitio se puede indexar, menos el administrador. Abajo, la lista de páginas para los buscadores.
 User-agent: *
 Allow: /
+Disallow: /admin
 
 Sitemap: https://www.estoesdeunaferia.com.ar/sitemap.xml

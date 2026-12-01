@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import type { OpcionFiltro } from '@/components/filtro-chips';
-import { modalidadDe, type Feria } from '@/types/feria';
+import { modalidadDe, PRECIOS, type Feria } from '@/types/feria';
 import { DIAS_SEMANA } from '@/utils/dias';
 
 // Todo lo de los filtros de la home: qué está marcado, qué opciones hay,
@@ -24,8 +24,8 @@ const SIN_FILTROS: Marcados = {
   extras: [],
 };
 
-// Opciones fijas (los días vienen de src/utils/dias.ts)
-const OPCIONES_PRECIOS = comoOpciones(['$', '$$', '$$$', '$$$$', '$$$$$']);
+// Opciones fijas (los días vienen de src/utils/dias.ts y los precios de src/types/feria.ts)
+const OPCIONES_PRECIOS = comoOpciones(PRECIOS);
 // Los "sí/no" de la feria. El valor es el nombre de la columna en Supabase.
 const OPCIONES_EXTRAS: OpcionFiltro[] = [
   { valor: 'compra_ropa', etiqueta: '🛍️ Compra ropa' },
