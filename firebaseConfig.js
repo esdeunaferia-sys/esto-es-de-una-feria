@@ -1,7 +1,8 @@
-import { getAnalytics, isSupported } from 'firebase/analytics';
 import { initializeApp } from 'firebase/app';
 
-// REEMPLAZÁ ESTE BLOQUE CON EL QUE COPIASTE DE FIREBASE:
+import { iniciarAnalytics } from './src/utils/medicion';
+
+// Datos del proyecto en Firebase. Son públicos por diseño (no son contraseñas).
 const firebaseConfig = {
   apiKey: "AIzaSyCPQM_ppQppkLo0tzoEc2pGVY8XB1bz7Ho",
   authDomain: "esto-es-de-una-feria.firebaseapp.com",
@@ -15,11 +16,8 @@ const firebaseConfig = {
 // Inicializamos Firebase
 const app = initializeApp(firebaseConfig);
 
-// Inicializamos Analytics de forma segura (evita errores cuando lo pases a app móvil)
-let analytics;
-isSupported().then(yes => {
-  if (yes) analytics = getAnalytics(app);
-});
+// Arranca Google Analytics, salvo en los navegadores marcados como "no medir"
+// (los de quienes usan el administrador). Ver src/utils/medicion.ts.
+iniciarAnalytics(app);
 
-export { analytics, app };
-
+export { app };

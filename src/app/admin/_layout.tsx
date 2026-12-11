@@ -3,6 +3,7 @@ import Head from 'expo-router/head';
 import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { InterruptorMedicion } from '@/components/admin/interruptor-medicion';
 import { LoginAdmin } from '@/components/admin/login-admin';
 import { cerrarSesion, useSesionAdmin } from '@/hooks/use-sesion-admin';
 
@@ -58,6 +59,7 @@ export default function LayoutAdmin() {
                 <Text style={styles.link}>Salir</Text>
               </TouchableOpacity>
             </View>
+            <InterruptorMedicion />
           </View>
           <Slot />
         </View>
