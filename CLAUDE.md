@@ -157,7 +157,6 @@ Raíz: `C:\Users\Brian\esto-es-de-una-feria\` (Windows 11, Node v22, npm 10).
 - Filtros en la URL (para compartir un link ya filtrado).
 - Separar "Tipo" en "A quién va dirigida" (mujer, hombre, unisex) y "Estilo": hoy elegir *mujer + vintage* trae las de mujer **o** vintage.
 - Personalizar nombre, ícono, favicon y splash en `app.json` (siguen los de Expo).
-- Actualizar parches de Expo (`npx expo install --check`: expo-router, expo-splash-screen y otros 3 tienen versiones nuevas del SDK 57).
 
 ---
 
