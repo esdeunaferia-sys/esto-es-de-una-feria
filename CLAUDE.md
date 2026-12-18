@@ -157,6 +157,7 @@ Raíz: `C:\Users\Brian\esto-es-de-una-feria\` (Windows 11, Node v22, npm 10).
 **Pendientes detectados (sin prioridad todavía)**
 - Filtros en la URL (para compartir un link ya filtrado).
 - Separar "Tipo" en "A quién va dirigida" (mujer, hombre, unisex) y "Estilo": hoy elegir *mujer + vintage* trae las de mujer **o** vintage.
+- **Color de la barra del navegador en el celu** (visto el 2026-12-18): `theme-color` en `src/app/+html.tsx` sigue en `#FFFFFF`, de cuando el encabezado era blanco. Ahora arriba va la barra negra, así que en el celu se ve una franja blanca (la de la hora y la batería) arriba de la negra. Arreglo: pasarlo a `#111111` (`COLORES.negro`). Chrome en Android lo respeta siempre; Safari en iPhone a veces lo ignora y toma el fondo de la página: si sigue blanco, ver ese segundo arreglo. Brian decidió dejarlo para más adelante.
 - Personalizar nombre, ícono de la app y splash en `app.json` (siguen los de Expo). El favicon ya está hecho (ver sección 5).
 - **Avisos de `npm audit`** (revisado el 2026-12-18, se decidió no hacer nada por ahora): 16 avisos (2 críticos, 9 altos, 5 moderados), ninguno es un riesgo real para el sitio publicado.
   - **Herramientas que solo corren en la compu** (nunca llegan al sitio): `cross-spawn` (ESLint y Expo CLI), `ws`, `semver`, `minimatch` (servidor de desarrollo y Expo), `terser` (comprime el código al armar el sitio), `zod` (ESLint).
