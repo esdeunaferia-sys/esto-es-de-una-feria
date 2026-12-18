@@ -35,6 +35,9 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="theme-color" content="#FFFFFF" />
         {/* El sitio está diseñado solo en claro: que el navegador no oscurezca nada solo */}
         <meta name="color-scheme" content="light" />
+        {/* Ícono del acceso directo al "Agregar a inicio" en el iPhone (el Visor, 180×180).
+            Está en public/, que Expo copia tal cual a la raíz del sitio. */}
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
         {/* Estilos que necesita React Native Web para ocupar toda la pantalla */}
         <ScrollViewStyleReset />
