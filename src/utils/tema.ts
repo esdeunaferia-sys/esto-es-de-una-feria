@@ -19,6 +19,7 @@ export const COLORES = {
   gris: '#5E5B54', // datos secundarios (etiquetas DÓNDE, CUÁNDO…) y lo apagado
   grisClaro: '#D9D6CE', // líneas finas que separan filas
   grisSobreNegro: '#A9A69D', // datos secundarios sobre fondo negro (card destacada)
+  grisApagado: '#C4C1B8', // lo que "no está", ej. los $ que no tiene una feria
 } as const;
 
 // Letras. Cada peso es una familia aparte: con fuentes cargadas así, poner

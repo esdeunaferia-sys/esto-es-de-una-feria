@@ -16,6 +16,8 @@ type Props = {
   tamano?: 'chico' | 'normal';
   // Para cambiar el color automático de la letra (ej. verde sobre negro en "● Abre hoy")
   colorLetra?: string;
+  // Para que no pase de un renglón (corta con "…"), ej. sobre una foto
+  unRenglon?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -25,7 +27,7 @@ const LETRA_BLANCA: FondoEtiqueta[] = ['azul', 'negro'];
 // Relleno (horizontal, vertical) de cada tamaño
 const RELLENO = { chico: [7, 4], normal: [8, 5] } as const;
 
-export function Etiqueta({ texto, fondo, tamano = 'normal', colorLetra, style }: Props) {
+export function Etiqueta({ texto, fondo, tamano = 'normal', colorLetra, unRenglon = false, style }: Props) {
   const contorno = fondo === 'contorno';
   // El borde de 1px ocupa lugar: se descuenta del relleno para que todas midan igual.
   const descuento = contorno ? 1 : 0;
@@ -44,6 +46,7 @@ export function Etiqueta({ texto, fondo, tamano = 'normal', colorLetra, style }:
       ]}
     >
       <Text
+        numberOfLines={unRenglon ? 1 : undefined}
         style={[
           styles.texto,
           tamano === 'chico' && styles.textoChico,
