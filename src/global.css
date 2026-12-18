@@ -36,11 +36,16 @@
     font-size: 44px;
     line-height: 48px;
   }
+  /* La grilla de ferias con el mismo margen que el encabezado */
+  #lista-ferias {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
   /* El mapa alineado con el encabezado: 32px de margen, y centrado
-     en 1216px de ancho en pantallas muy grandes */
+     en 1376px de ancho en pantallas muy grandes */
   #marco-mapa {
-    margin-left: max(32px, calc((100% - 1216px) / 2));
-    margin-right: max(32px, calc((100% - 1216px) / 2));
+    margin-left: max(32px, calc((100% - 1376px) / 2));
+    margin-right: max(32px, calc((100% - 1376px) / 2));
   }
   #titulo-corrida {
     margin-left: 72px;

@@ -77,7 +77,7 @@ export default function HomeScreen() {
         Platform.OS === 'web' ? (
           <ScrollView>
             {encabezado}
-            <View style={styles.listaContainer}>
+            <View style={styles.listaContainer} nativeID="lista-ferias">
               {feriasFiltradas.length === 0 ? (
                 emptyList
               ) : (
@@ -142,7 +142,13 @@ const styles = StyleSheet.create({
     borderColor: COLORES.negro,
     overflow: 'hidden',
   },
+  // En la compu la grilla no ocupa toda la pantalla: tiene el mismo ancho máximo que
+  // el encabezado (1440) y queda centrada, con márgenes vacíos a los costados.
+  // global.css (#lista-ferias) le pone 32px a los costados, como al encabezado.
   listaContainer: {
+    width: '100%',
+    maxWidth: 1440,
+    alignSelf: 'center',
     padding: 16,
   },
   // Celu: el encabezado ocupa todo el ancho y las cards llevan margen a los costados
