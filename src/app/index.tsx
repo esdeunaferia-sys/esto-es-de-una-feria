@@ -31,10 +31,13 @@ export default function HomeScreen() {
 
   // La vista (lista o mapa) se guarda en la URL (/?vista=mapa). Así, al volver
   // de una ficha, al recargar o al compartir el link, se mantiene la vista elegida.
-  const { vista } = useLocalSearchParams<{ vista?: string }>();
+  // `feria` también viene en la URL cuando se llega desde el mapita de una ficha
+  // (/?vista=mapa&feria=camom): el mapa abre el globito de esa feria.
+  const { vista, feria } = useLocalSearchParams<{ vista?: string; feria?: string }>();
   const vistaActual: Vista = vista === 'mapa' ? 'mapa' : 'lista';
   const cambiarVista = (nueva: Vista) => {
-    router.setParams({ vista: nueva === 'mapa' ? 'mapa' : undefined });
+    // Al cambiar de vista se olvida la feria, para no reabrir su globito cada vez
+    router.setParams({ vista: nueva === 'mapa' ? 'mapa' : undefined, feria: undefined });
   };
 
   const emptyList = (
@@ -96,7 +99,7 @@ export default function HomeScreen() {
         // Vista Mapa: encabezado fijo arriba y el mapa ocupa el resto
         <>
           {encabezado}
-          <MapaFerias ferias={feriasFiltradas} />
+          <MapaFerias ferias={feriasFiltradas} feriaAbierta={feria} />
         </>
       )}
     </SafeAreaView>

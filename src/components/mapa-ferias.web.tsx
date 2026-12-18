@@ -6,7 +6,7 @@ import type { Feria } from '@/types/feria';
 
 // Mapa de la WEB: el HTML de Leaflet va adentro de un <iframe>.
 // (En el celu Expo usa mapa-ferias.tsx, con WebView. Elige solo según la plataforma.)
-export function MapaFerias({ ferias }: { ferias: Feria[] }) {
+export function MapaFerias({ ferias, feriaAbierta }: { ferias: Feria[]; feriaAbierta?: string }) {
   const router = useRouter();
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
@@ -26,7 +26,7 @@ export function MapaFerias({ ferias }: { ferias: Feria[] }) {
   return (
     <iframe
       ref={iframeRef}
-      srcDoc={armarHtmlMapa(ferias)} // si cambian las ferias (filtros), el mapa se rearma
+      srcDoc={armarHtmlMapa(ferias, feriaAbierta)} // si cambian las ferias (filtros), el mapa se rearma
       style={{ width: '100%', height: '100%', border: 'none' }}
       title="Mapa de Ferias"
     />

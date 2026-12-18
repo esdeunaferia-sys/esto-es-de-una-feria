@@ -8,12 +8,14 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '@/supabase';
 import { BadgesFeria } from '@/components/badges-feria';
+import { MapitaFeria } from '@/components/mapita-feria';
 import type { Feria } from '@/types/feria';
 import { formatearDias } from '@/utils/dias';
 
@@ -42,6 +44,10 @@ export default function FeriaScreen() {
   const [feria, setFeria] = useState<Feria | null>(null);
   const [estado, setEstado] = useState<Estado>('cargando');
   const [fotoElegida, setFotoElegida] = useState<string | null>(null);
+
+  // En pantallas anchas el mapita va a la derecha de los datos; en el celu, debajo
+  const { width } = useWindowDimensions();
+  const anchoGrande = width >= 600;
 
   // Buscar la feria en Supabase según el slug de la URL
   useEffect(() => {
@@ -179,25 +185,40 @@ export default function FeriaScreen() {
 
           {/* Tarjeta con la información, mismo estilo que las cards de la home */}
           <View style={styles.tarjeta}>
-            <Text style={styles.titulo}>{feria.nombre}</Text>
+            {/* Fila: datos a la izquierda y mapita a la derecha (en el celu, uno abajo del otro) */}
+            <View style={anchoGrande ? styles.filaDatosMapa : undefined}>
+              <View style={anchoGrande ? styles.columnaDatos : undefined}>
+                <Text style={styles.titulo}>{feria.nombre}</Text>
 
-            <BadgesFeria feria={feria} style={styles.badges} />
+                <BadgesFeria feria={feria} style={styles.badges} />
 
-            <View style={styles.datos}>
-              {feria.direccion ? (
-                <Text style={styles.dato}>
-                  📍 {feria.direccion}
-                  {feria.barrio ? ` (${feria.barrio})` : ''}
-                </Text>
+                <View style={styles.datos}>
+                  {feria.direccion ? (
+                    <Text style={styles.dato}>
+                      📍 {feria.direccion}
+                      {feria.barrio ? ` (${feria.barrio})` : ''}
+                    </Text>
+                  ) : null}
+
+                  {diasYHorario ? <Text style={styles.dato}>🗓️ {diasYHorario}</Text> : null}
+
+                  {feria.observaciones_dias ? (
+                    <Text style={styles.observacion}>{feria.observaciones_dias}</Text>
+                  ) : null}
+
+                  {precio ? <Text style={styles.dato}>🏷️ Precios: {precio}</Text> : null}
+                </View>
+              </View>
+
+              {/* Mapita fijo con el pin: al tocarlo abre el mapa grande con esta feria */}
+              {feria.lat !== null && feria.lng !== null ? (
+                <MapitaFeria
+                  slug={feria.slug}
+                  lat={feria.lat}
+                  lng={feria.lng}
+                  style={anchoGrande ? styles.mapitaCostado : styles.mapitaAbajo}
+                />
               ) : null}
-
-              {diasYHorario ? <Text style={styles.dato}>🗓️ {diasYHorario}</Text> : null}
-
-              {feria.observaciones_dias ? (
-                <Text style={styles.observacion}>{feria.observaciones_dias}</Text>
-              ) : null}
-
-              {precio ? <Text style={styles.dato}>🏷️ Precios: {precio}</Text> : null}
             </View>
 
             {/* Observaciones: texto libre, solo si la feria tiene alguna */}
@@ -332,6 +353,25 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 20,
     boxShadow: SOMBRA,
+  },
+  filaDatosMapa: {
+    flexDirection: 'row',
+    gap: 20,
+  },
+  columnaDatos: {
+    flex: 1, // los datos ocupan lo que deja libre el mapita
+  },
+  // Pantalla ancha: angosto y tan alto como los datos (mínimo 180)
+  mapitaCostado: {
+    width: 260,
+    height: undefined,
+    minHeight: 180,
+    alignSelf: 'stretch',
+  },
+  // Celu: todo el ancho de la tarjeta, debajo de los datos
+  mapitaAbajo: {
+    height: 180,
+    marginTop: 16,
   },
   titulo: {
     fontSize: 24,

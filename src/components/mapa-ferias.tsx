@@ -8,15 +8,15 @@ import type { Feria } from '@/types/feria';
 // Mapa del CELU (iOS/Android): el HTML de Leaflet va adentro de un WebView.
 // (En la web Expo usa mapa-ferias.web.tsx, con <iframe>. Elige solo según la plataforma,
 // así la web no carga el código del WebView.)
-export function MapaFerias({ ferias }: { ferias: Feria[] }) {
+export function MapaFerias({ ferias, feriaAbierta }: { ferias: Feria[]; feriaAbierta?: string }) {
   const router = useRouter();
 
   return (
     <WebView
       // Si cambian las ferias (filtros), la `key` cambia y el mapa se rearma de cero
-      key={conCoordenadas(ferias).map((f) => f.id).join(',')}
+      key={conCoordenadas(ferias).map((f) => f.id).join(',') + (feriaAbierta ?? '')}
       originWhitelist={['*']}
-      source={{ html: armarHtmlMapa(ferias) }}
+      source={{ html: armarHtmlMapa(ferias, feriaAbierta) }}
       style={styles.mapa}
       onMessage={(evento) => {
         // En el celu el mensaje llega como texto: lo convertimos de vuelta

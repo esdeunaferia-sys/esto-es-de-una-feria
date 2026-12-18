@@ -28,9 +28,11 @@ export function slugDelMensajeDelMapa(mensaje: unknown): string | null {
 }
 
 // Arma la página completa del mapa con un pin por feria.
+// Si viene `slugAbierto` (cuando se llega desde el mapita de una ficha), el mapa
+// se centra en esa feria y le abre el globito.
 // Los textos se ponen con textContent (nunca como HTML) y el JSON va con `<` escapado,
 // así ningún nombre o dirección puede romper el mapa.
-export function armarHtmlMapa(ferias: Feria[]): string {
+export function armarHtmlMapa(ferias: Feria[], slugAbierto?: string): string {
   // Solo los datos que necesita el globito del mapa
   const datosMapa = conCoordenadas(ferias).map((f) => ({
     slug: f.slug,
@@ -43,6 +45,7 @@ export function armarHtmlMapa(ferias: Feria[]): string {
   }));
   // `<` escapado para que ningún texto pueda cerrar el <script> del mapa
   const datosMapaJson = JSON.stringify(datosMapa).replace(/</g, '\\u003c');
+  const slugAbiertoJson = JSON.stringify(slugAbierto ?? null).replace(/</g, '\\u003c');
 
   return `
     <!DOCTYPE html>
@@ -103,6 +106,8 @@ export function armarHtmlMapa(ferias: Feria[]): string {
           });
 
           var ferias = ${datosMapaJson};
+          var slugAbierto = ${slugAbiertoJson}; // feria a mostrar con el globito abierto
+          var marcadorAbierto = null;
           var puntos = []; // posición de cada pin, para encuadrar el mapa al final
           ferias.forEach(function(f) {
             puntos.push([f.lat, f.lng]);
@@ -130,11 +135,16 @@ export function armarHtmlMapa(ferias: Feria[]): string {
             marcador.on('popupopen', function() {
               if (foto && !foto.getAttribute('src')) foto.src = f.foto;
             });
+            if (f.slug === slugAbierto) marcadorAbierto = marcador;
           });
 
           // Encuadre: el mapa se acomoda para que se vean todos los pines (con un margen).
           // Como el mapa se rearma al cambiar los filtros, siempre muestra las que quedaron.
-          if (puntos.length > 1) {
+          if (marcadorAbierto) {
+            // Llegó desde el mapita de una ficha: centrado en esa feria y con su globito
+            map.setView(marcadorAbierto.getLatLng(), 16);
+            marcadorAbierto.openPopup();
+          } else if (puntos.length > 1) {
             map.fitBounds(puntos, { padding: [40, 40], maxZoom: 15 });
           } else if (puntos.length === 1) {
             map.setView(puntos[0], 15); // una sola feria: zoom de barrio
