@@ -23,7 +23,8 @@ function columnasPara(ancho: number): number {
 
 // Alto aproximado de cada tamaño de card (foto + textos), solo para repartir parejo.
 // No hace falta que sea exacto.
-const ALTO_ESTIMADO = { chica: 170, normal: 300, grande: 460 };
+// (Actualizado el 2026-12-18 para la card nueva, que tiene más renglones de datos.)
+const ALTO_ESTIMADO = { chica: 190, normal: 360, grande: 540 };
 
 export function GrillaFerias({ ferias }: { ferias: Feria[] }) {
   const { width } = useWindowDimensions();

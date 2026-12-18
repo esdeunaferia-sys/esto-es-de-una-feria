@@ -47,6 +47,29 @@ export function formatearDias(dias: string[] | null | undefined): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
+// Para la etiqueta de la foto de la card, según los días fijos de la feria:
+//   abre hoy        → "● Abre hoy"
+//   abre mañana     → "Abre mañana"
+//   abre otro día   → "Próximo: sábado"
+// Si no tiene días fijos (ej. "Solo en fechas especiales") devuelve '' y no se muestra.
+// `fecha` es "2026-12-18" (ver useFechaDeHoy). Solo mira el día, no la hora: el
+// horario está cargado como texto libre y no se puede calcular "abierto ahora".
+export function proximoDia(dias: string[] | null | undefined, fecha: string): string {
+  if (!dias || dias.length === 0) return '';
+  const [anio, mes, dia] = fecha.split('-').map(Number);
+  // getDay(): 0 = domingo … 6 = sábado. Lo pasamos a 0 = lunes … 6 = domingo.
+  const hoy = (new Date(anio, mes - 1, dia).getDay() + 6) % 7;
+
+  for (let falta = 0; falta < 7; falta++) {
+    const d = DIAS_SEMANA[(hoy + falta) % 7];
+    if (!dias.includes(d.valor)) continue;
+    if (falta === 0) return '● Abre hoy';
+    if (falta === 1) return 'Abre mañana';
+    return `Próximo: ${d.etiqueta.toLowerCase()}`;
+  }
+  return '';
+}
+
 // "Lunes a viernes • 10 a 19 hs". Si la feria no tiene días fijos, usa la
 // observación de días (ej: "Solo en fechas especiales"). Solo lo que haya.
 export function cuandoAbre(f: Feria): string {

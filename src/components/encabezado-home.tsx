@@ -1,241 +1,433 @@
 import { Link } from 'expo-router';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
+import { Etiqueta } from '@/components/etiqueta';
 import { FiltroChips } from '@/components/filtro-chips';
 import type { Filtros } from '@/hooks/use-filtros';
+import { BORDE, COLORES, FUENTES } from '@/utils/tema';
 
 export type Vista = 'lista' | 'mapa';
 
 type Props = {
   filtros: Filtros;
+  // Cuántas ferias hay en total (sin filtrar), para la barra de arriba
+  total: number;
+  cargando: boolean;
   vista: Vista;
   onCambiarVista: (vista: Vista) => void;
 };
 
-// Encabezado de la home: título, "¡Sumá tu feria!", botón y panel de filtros, y Lista/Mapa.
-// En el celu va todo centrado y en columna: título, Sumá tu feria y filtros. En la compu
-// (web, desde 768px) src/global.css lo pasa a una fila: filtros a la izquierda, título al
-// medio y Sumá tu feria a la derecha. Los nativeID son los que usa ese CSS.
-export function EncabezadoHome({ filtros, vista, onCambiarVista }: Props) {
+const LINK_SUMAR_FERIA = 'https://forms.gle/hrpUULd6UGmay2JC9';
+const LINK_INSTAGRAM = 'https://instagram.com/estoesdeunaferia';
+
+// Encabezado de la home con la identidad "detección":
+//   1. barra negra de arriba: "● REC", ubicación, cuántas ferias hay y "Sumá tu feria"
+//   2. título en dos franjas (verde y rosa), lema en amarillo y link a Instagram
+//   3. fila de controles: Filtrar ferias, filtros activos (con × para quitarlos) y Lista/Mapa
+//   4. panel de filtros, si está abierto
+// Está pensado primero para el celu (todo en columna). En la compu (web, desde 768px),
+// src/global.css agranda el título y pone los controles en una fila. Los nativeID
+// son los que usa ese CSS.
+export function EncabezadoHome({ filtros, total, cargando, vista, onCambiarVista }: Props) {
   const { totalActivos, panelAbierto } = filtros;
   const cantidad = filtros.feriasFiltradas.length;
 
+  // Cada opción marcada, con su texto y cómo quitarla
+  const activos = filtros.grupos.flatMap((grupo) =>
+    grupo.seleccionados.map((valor) => ({
+      clave: `${grupo.clave}-${valor}`,
+      texto: grupo.opciones.find((o) => o.valor === valor)?.etiqueta ?? valor,
+      quitar: () => grupo.onCambiar(grupo.seleccionados.filter((v) => v !== valor)),
+    })),
+  );
+
+  const textoTotal = cargando ? 'Buscando ferias…' : `${total} ferias detectadas`;
+
   return (
-    <View style={styles.header}>
-      <View style={styles.headerTop} nativeID="encabezado">
-        <View style={styles.headerTitulo} nativeID="encabezado-titulo">
-          <Text style={styles.tituloApp}>{'Esto es de\nuna feria'}</Text>
-          <Text style={styles.lema}>• Todos tienen derecho a vestirse increíble •</Text>
-          <Text style={styles.subtitulo}>
-            🪞Guía de ferias americanas por{' '}
-            {/* En la web es un <a> de verdad; en el celu abre Instagram */}
-            <Link href="https://instagram.com/estoesdeunaferia" target="_blank" style={styles.linkInstagram}>
+    <View>
+      {/* 1. Barra negra de arriba. El texto del medio (ciudad e Instagram) va solo en
+          la compu: en el celu el CSS lo oculta, y en la app no se dibuja. */}
+      <View style={styles.barraNegra}>
+        <Text style={styles.textoBarra}>● Guía de ferias americanas</Text>
+        {Platform.OS === 'web' && (
+          <Text style={styles.textoBarra} nativeID="barra-medio">
+            Buenos Aires, AR ·{' '}
+            <Link href={LINK_INSTAGRAM} target="_blank" style={styles.linkBarraVerde}>
               @estoesdeunaferia
             </Link>
           </Text>
-        </View>
+        )}
+        <Text style={[styles.textoBarra, styles.textoBarraClaro]}>
+          {textoTotal} —{' '}
+          <Link href={LINK_SUMAR_FERIA} target="_blank" style={styles.linkSumar}>
+            Sumá tu feria
+          </Link>
+        </Text>
+      </View>
 
-        <View style={styles.encabezadoSumar} nativeID="encabezado-sumar">
-          <Link href="https://forms.gle/hrpUULd6UGmay2JC9" target="_blank" style={styles.linkSumarFeria}>
-            ¡Sumá tu feria!
+      <View style={styles.contenido} nativeID="encabezado-contenido">
+        {/* 2. Título, lema e Instagram */}
+        <View style={styles.titulo}>
+          <View role="heading" aria-level={1} style={styles.franjas}>
+            <View style={[styles.franja, styles.franjaVerde]}>
+              <Text style={styles.textoTitulo} nativeID="titulo-1">
+                Esto es de
+              </Text>
+            </View>
+            <View style={[styles.franja, styles.franjaRosa]} nativeID="titulo-corrida">
+              <Text style={styles.textoTitulo} nativeID="titulo-2">
+                una feria
+              </Text>
+            </View>
+          </View>
+          <Etiqueta
+            texto="Todos tienen derecho a vestirse increíble"
+            fondo="amarillo"
+            style={styles.lema}
+          />
+          {/* En la web es un <a> de verdad; en el celu abre Instagram */}
+          <Link href={LINK_INSTAGRAM} target="_blank" style={styles.linkInstagram}>
+            Guía por @estoesdeunaferia ↗
           </Link>
         </View>
 
-        <View style={styles.encabezadoFiltros} nativeID="encabezado-filtros">
-          <TouchableOpacity
-            style={[styles.botonFiltroToggle, totalActivos > 0 && styles.botonFiltroActivo]}
-            onPress={filtros.alternarPanel}
-          >
-            <Text style={[styles.textoBotonFiltro, totalActivos > 0 && styles.textoBotonFiltroActivo]}>
-              🔍 Filtrar ferias{totalActivos > 0 ? ` (${totalActivos})` : ''} {panelAbierto ? '▴' : '▾'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Panel desplegable de filtros */}
-      {panelAbierto && (
-        <ScrollView
-          style={[styles.panelFiltros, vista === 'mapa' && styles.panelFiltrosMapa]}
-          nestedScrollEnabled
-        >
-          <View style={styles.headerFiltros}>
-            <Text style={styles.tituloFiltros}>
-              Filtrar ferias{' '}
-              <Text style={styles.contadorFiltros}>
-                · {cantidad} {cantidad === 1 ? 'feria' : 'ferias'}
+        {/* 3. Fila de controles */}
+        <View style={styles.controles} nativeID="encabezado-controles">
+          <View style={styles.ladoFiltros} nativeID="encabezado-filtros">
+            <TouchableOpacity
+              style={[styles.botonFiltrar, panelAbierto && styles.botonFiltrarAbierto]}
+              onPress={filtros.alternarPanel}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: panelAbierto }}
+            >
+              <Text style={[styles.textoBoton, panelAbierto && styles.textoBotonAbierto]}>
+                Filtrar ferias{totalActivos > 0 ? ` (${totalActivos})` : ''}
               </Text>
-            </Text>
-            {totalActivos > 0 && (
-              <TouchableOpacity onPress={filtros.limpiar}>
-                <Text style={styles.textoLimpiar}>Limpiar todos</Text>
-              </TouchableOpacity>
+              <Text style={[styles.textoBoton, panelAbierto && styles.textoBotonAbierto]}>
+                {panelAbierto ? '▴ Cerrar' : '▾'}
+              </Text>
+            </TouchableOpacity>
+
+            {activos.length > 0 && (
+              <View style={styles.activos}>
+                <Text style={styles.textoCuantas}>
+                  {cantidad} de {total}:
+                </Text>
+                {activos.map(({ clave, texto, quitar }) => (
+                  <TouchableOpacity
+                    key={clave}
+                    style={styles.chipActivo}
+                    onPress={quitar}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Quitar filtro ${texto}`}
+                    hitSlop={6}
+                  >
+                    <Text style={styles.textoChipActivo}>{texto} ×</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
             )}
           </View>
 
-          {filtros.grupos.map((grupo) => (
-            <FiltroChips
-              key={grupo.clave}
-              titulo={grupo.titulo}
-              opciones={grupo.opciones}
-              seleccionados={grupo.seleccionados}
-              onCambiar={grupo.onCambiar}
-            />
-          ))}
-        </ScrollView>
-      )}
+          <SelectorVista vista={vista} onCambiar={onCambiarVista} />
+        </View>
 
-      {/* Selector de vista (Lista / Mapa) */}
-      <View style={styles.selectorContainer}>
-        <TouchableOpacity
-          style={[styles.botonSelector, vista === 'lista' && styles.botonActivo]}
-          onPress={() => onCambiarVista('lista')}
-        >
-          <Text style={[styles.textoSelector, vista === 'lista' && styles.textoActivo]}>
-            📋 Lista ({cantidad})
-          </Text>
-        </TouchableOpacity>
+        {/* 4. Panel desplegable de filtros: los grupos (con scroll propio en el Mapa)
+            y abajo, siempre a la vista, Limpiar y "Ver N ferias" (que cierra el panel). */}
+        {panelAbierto && (
+          <View style={styles.panel}>
+            <ScrollView
+              style={vista === 'mapa' && styles.gruposMapa}
+              contentContainerStyle={styles.grupos}
+              nestedScrollEnabled
+            >
+              {filtros.grupos.map((grupo) => (
+                <FiltroChips
+                  key={grupo.clave}
+                  numero={grupo.numero}
+                  titulo={grupo.titulo}
+                  opciones={grupo.opciones}
+                  seleccionados={grupo.seleccionados}
+                  onCambiar={grupo.onCambiar}
+                  limite={grupo.limite}
+                />
+              ))}
+            </ScrollView>
 
-        <TouchableOpacity
-          style={[styles.botonSelector, vista === 'mapa' && styles.botonActivo]}
-          onPress={() => onCambiarVista('mapa')}
-        >
-          <Text style={[styles.textoSelector, vista === 'mapa' && styles.textoActivo]}>🗺️ Mapa</Text>
-        </TouchableOpacity>
+            <View style={styles.piePanel} nativeID="panel-pie">
+              {totalActivos > 0 && (
+                <TouchableOpacity
+                  style={styles.limpiar}
+                  onPress={filtros.limpiar}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.textoLimpiar}>Limpiar ({totalActivos})</Text>
+                </TouchableOpacity>
+              )}
+              <View style={styles.contenedorVer} nativeID="panel-ver">
+                <TouchableOpacity
+                  style={styles.botonVer}
+                  onPress={filtros.alternarPanel}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.textoBotonVer}>
+                    Ver {cantidad} {cantidad === 1 ? 'feria' : 'ferias'} →
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        )}
       </View>
     </View>
   );
 }
 
+// Lista / Mapa: una caja blanca con un bloque verde en la opción elegida,
+// y casillas [■] / [ ] para que se entienda cuál está prendida (opción "5B" del boceto).
+function SelectorVista({ vista, onCambiar }: { vista: Vista; onCambiar: (v: Vista) => void }) {
+  const opciones: { valor: Vista; texto: string }[] = [
+    { valor: 'lista', texto: 'Lista' },
+    { valor: 'mapa', texto: 'Mapa' },
+  ];
+
+  return (
+    <View style={styles.selector} nativeID="encabezado-vista" accessibilityLabel="Vista">
+      {opciones.map(({ valor, texto }) => {
+        const elegida = vista === valor;
+        return (
+          <TouchableOpacity
+            key={valor}
+            style={[styles.opcionSelector, elegida && styles.opcionElegida]}
+            onPress={() => onCambiar(valor)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: elegida }}
+          >
+            <Text style={[styles.textoOpcion, elegida && styles.textoOpcionElegida]}>
+              {elegida ? '[■]' : '[ ]'} {texto}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+// Medidas pensadas para el celu. Las de la compu están en src/global.css.
 const styles = StyleSheet.create({
-  header: {
-    padding: 16,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#EEEEEE',
+  // 1. Barra negra
+  barraNegra: {
+    backgroundColor: COLORES.negro,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    columnGap: 24,
+    rowGap: 4,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
-  headerTop: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    marginBottom: 12,
+  textoBarra: {
+    fontFamily: FUENTES.mono,
+    fontSize: 11,
+    lineHeight: 16,
+    letterSpacing: 0.5,
+    color: COLORES.verde,
+    textTransform: 'uppercase',
   },
-  headerTitulo: {
+  textoBarraClaro: {
+    color: COLORES.papel,
+  },
+  linkBarraVerde: {
+    color: COLORES.verde,
+    textDecorationLine: 'underline',
+  },
+  linkSumar: {
+    color: COLORES.papel,
+    textDecorationLine: 'underline',
+  },
+
+  contenido: {
+    width: '100%',
+    maxWidth: 1280,
+    alignSelf: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 28,
+    paddingBottom: 16,
+    gap: 20,
+  },
+
+  // 2. Título
+  titulo: {
     alignItems: 'center',
+    gap: 6,
   },
-  tituloApp: {
-    fontSize: 28,
-    lineHeight: 32,
-    fontWeight: 'bold',
-    color: '#2C3E50',
-    textAlign: 'center',
+  franjas: {
+    alignItems: 'flex-start',
+    gap: 5,
+  },
+  franja: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  franjaVerde: {
+    backgroundColor: COLORES.verde,
+  },
+  franjaRosa: {
+    backgroundColor: COLORES.rosa,
+    marginLeft: 40, // la segunda franja va corrida, como en las referencias
+  },
+  textoTitulo: {
+    fontFamily: FUENTES.monoNegrita,
+    fontSize: 38,
+    lineHeight: 42,
+    letterSpacing: -1,
+    color: COLORES.negro,
+    textTransform: 'uppercase',
   },
   lema: {
-    fontSize: 13,
-    fontStyle: 'italic',
-    color: '#4A5568',
-    marginTop: 4,
-    textAlign: 'center',
-  },
-  subtitulo: {
-    fontSize: 12,
-    color: '#7F8C8D',
-    marginTop: 8,
-    textAlign: 'center',
+    marginTop: 10,
   },
   linkInstagram: {
-    color: '#3182CE',
-    fontWeight: '600',
+    fontFamily: FUENTES.mono,
+    fontSize: 12,
+    lineHeight: 16,
+    color: COLORES.negro,
+    textTransform: 'uppercase',
+    textDecorationLine: 'underline',
+    paddingVertical: 6,
   },
-  botonFiltroToggle: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 24,
-    backgroundColor: '#EBF8FF',
-    borderWidth: 1.5,
-    borderColor: '#3182CE',
+
+  // 3. Controles: en el celu, uno abajo del otro y a todo el ancho
+  controles: {
+    gap: 10,
   },
-  encabezadoSumar: {
-    alignItems: 'center',
-    marginTop: 12,
+  ladoFiltros: {
+    gap: 10,
   },
-  linkSumarFeria: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#3182CE',
-  },
-  encabezadoFiltros: {
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  botonFiltroActivo: {
-    backgroundColor: '#3182CE',
-  },
-  textoBotonFiltro: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B6CB0',
-  },
-  textoBotonFiltroActivo: {
-    color: '#FFFFFF',
-  },
-  panelFiltros: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  // En el Mapa el encabezado no se scrollea: el panel se limita y se scrollea por dentro
-  panelFiltrosMapa: {
-    maxHeight: 360,
-  },
-  headerFiltros: {
+  botonFiltrar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    gap: 12,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    backgroundColor: COLORES.blanco,
+    borderWidth: BORDE,
+    borderColor: COLORES.negro,
   },
-  tituloFiltros: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#2D3748',
+  botonFiltrarAbierto: {
+    backgroundColor: COLORES.negro,
   },
-  contadorFiltros: {
-    fontWeight: '400',
-    color: '#718096',
+  textoBoton: {
+    fontFamily: FUENTES.monoNegrita,
+    fontSize: 13,
+    color: COLORES.negro,
+    textTransform: 'uppercase',
+  },
+  textoBotonAbierto: {
+    color: COLORES.papel,
+  },
+  activos: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+  },
+  textoCuantas: {
+    fontFamily: FUENTES.mono,
+    fontSize: 12,
+    color: COLORES.gris,
+    textTransform: 'uppercase',
+    marginRight: 2,
+  },
+  chipActivo: {
+    backgroundColor: COLORES.negro,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+  },
+  textoChipActivo: {
+    fontFamily: FUENTES.monoNegrita,
+    fontSize: 12,
+    lineHeight: 14,
+    color: COLORES.papel,
+    textTransform: 'uppercase',
+  },
+  selector: {
+    flexDirection: 'row',
+    gap: 3,
+    padding: 3,
+    backgroundColor: COLORES.blanco,
+    borderWidth: BORDE,
+    borderColor: COLORES.negro,
+  },
+  opcionSelector: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 40,
+    paddingHorizontal: 20,
+  },
+  opcionElegida: {
+    backgroundColor: COLORES.verde,
+  },
+  textoOpcion: {
+    fontFamily: FUENTES.mono,
+    fontSize: 13,
+    color: COLORES.gris,
+    textTransform: 'uppercase',
+  },
+  textoOpcionElegida: {
+    fontFamily: FUENTES.monoNegrita,
+    color: COLORES.negro,
+  },
+
+  // 4. Panel de filtros
+  panel: {
+    backgroundColor: COLORES.blanco,
+    borderWidth: BORDE,
+    borderColor: COLORES.negro,
+  },
+  grupos: {
+    paddingHorizontal: 14,
+  },
+  // En el Mapa el encabezado no se scrollea: los grupos se limitan y se scrollean por dentro
+  gruposMapa: {
+    maxHeight: 300,
+  },
+  piePanel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    backgroundColor: COLORES.papel,
+  },
+  limpiar: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 4,
   },
   textoLimpiar: {
+    fontFamily: FUENTES.monoNegrita,
     fontSize: 12,
-    color: '#E53E3E',
-    fontWeight: '600',
+    color: COLORES.negro,
+    textTransform: 'uppercase',
+    textDecorationLine: 'underline',
   },
-  selectorContainer: {
-    flexDirection: 'row',
-    backgroundColor: '#EDF2F7',
-    borderRadius: 10,
-    padding: 4,
-    // En el celu ocupa todo el ancho; en pantallas grandes se queda en 360px, centrada
-    width: '100%',
-    maxWidth: 360,
-    alignSelf: 'center',
-  },
-  botonSelector: {
+  contenedorVer: {
     flex: 1,
-    paddingVertical: 8,
+  },
+  botonVer: {
+    minHeight: 52,
     alignItems: 'center',
-    borderRadius: 8,
+    justifyContent: 'center',
+    backgroundColor: COLORES.verde,
+    borderWidth: BORDE,
+    borderColor: COLORES.negro,
   },
-  botonActivo: {
-    backgroundColor: '#FFFFFF',
-    elevation: 2,
-  },
-  textoSelector: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#718096',
-  },
-  textoActivo: {
-    color: '#2C3E50',
+  textoBotonVer: {
+    fontFamily: FUENTES.monoNegrita,
+    fontSize: 14,
+    color: COLORES.negro,
+    textTransform: 'uppercase',
   },
 });

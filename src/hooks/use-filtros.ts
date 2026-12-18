@@ -28,9 +28,9 @@ const SIN_FILTROS: Marcados = {
 const OPCIONES_PRECIOS = comoOpciones(PRECIOS);
 // Los "sí/no" de la feria. El valor es el nombre de la columna en Supabase.
 const OPCIONES_EXTRAS: OpcionFiltro[] = [
-  { valor: 'compra_ropa', etiqueta: '🛍️ Compra ropa' },
-  { valor: 'acepta_donaciones', etiqueta: '🤝 Acepta donaciones' },
-  { valor: 'acepta_cambios', etiqueta: '🔄 Acepta cambios' },
+  { valor: 'compra_ropa', etiqueta: 'Compra ropa' },
+  { valor: 'acepta_donaciones', etiqueta: 'Acepta donaciones' },
+  { valor: 'acepta_cambios', etiqueta: 'Acepta cambios' },
 ];
 
 // Para opciones donde lo que se muestra es igual a lo que está en la base
@@ -82,28 +82,32 @@ export function useFiltros(ferias: Feria[]) {
 
   // Los grupos de chips del panel, en el orden en que se muestran.
   // Barrio, tipo y modalidad salen de los datos, sin repetir y en orden alfabético.
-  const definiciones: { clave: Clave; titulo: string; opciones: OpcionFiltro[] }[] = [
-    { clave: 'dias', titulo: '🗓️ Día', opciones: DIAS_SEMANA },
+  // `limite`: cuántas opciones mostrar antes de "+ Ver N más" (en los grupos largos).
+  const definiciones: { clave: Clave; titulo: string; opciones: OpcionFiltro[]; limite?: number }[] = [
+    { clave: 'dias', titulo: 'Día', opciones: DIAS_SEMANA },
     {
       clave: 'barrios',
-      titulo: '📍 Barrio',
+      titulo: 'Barrio',
+      limite: 12,
       opciones: comoOpciones(ordenarAlfabetico(ferias.map((f) => f.barrio))),
     },
-    { clave: 'precios', titulo: '🏷️ Precio', opciones: OPCIONES_PRECIOS },
+    { clave: 'precios', titulo: 'Precio', opciones: OPCIONES_PRECIOS },
     {
       clave: 'tipos',
-      titulo: '🎨 Estilo / Tipo',
+      titulo: 'Estilo / Tipo',
+      limite: 10,
       opciones: comoOpciones(ordenarAlfabetico(ferias.flatMap((f) => f.tipo || []))),
     },
     {
       clave: 'modalidades',
-      titulo: '🏢 Modalidad',
+      titulo: 'Modalidad',
       opciones: comoOpciones(ordenarAlfabetico(ferias.map((f) => modalidadDe(f)))),
     },
-    { clave: 'extras', titulo: '✨ Extras', opciones: OPCIONES_EXTRAS },
+    { clave: 'extras', titulo: 'Extras', opciones: OPCIONES_EXTRAS },
   ];
-  const grupos = definiciones.map((g) => ({
+  const grupos = definiciones.map((g, i) => ({
     ...g,
+    numero: String(i + 1).padStart(2, '0'), // "01", "02"…
     seleccionados: marcados[g.clave],
     onCambiar: cambiar(g.clave),
   }));

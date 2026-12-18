@@ -3,10 +3,16 @@ import { Link } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { BadgesFeria } from '@/components/badges-feria';
+import { Etiqueta } from '@/components/etiqueta';
+import { useFechaDeHoy } from '@/hooks/use-fecha-de-hoy';
 import type { Feria } from '@/types/feria';
-import { cuandoAbre } from '@/utils/dias';
+import { cuandoAbre, proximoDia } from '@/utils/dias';
+import { BORDE, COLORES, FUENTES } from '@/utils/tema';
 
-// La card de una feria en la home (grilla de la web y lista del celu).
+// La card de una feria en la home (grilla de la web y lista del celu), con la
+// identidad "detección": la foto lleva un recuadro verde, como una cámara que
+// "detecta" la feria, con el barrio arriba y cuándo abre abajo.
+//
 // Cada card es un link de verdad a la ficha (en la web, un <a href="/feria/...">):
 // Google puede seguirlo y se puede abrir en otra pestaña con Ctrl+clic o la ruedita.
 // Solo pasamos el slug: la ficha busca el resto de los datos en Supabase.
@@ -14,64 +20,120 @@ import { cuandoAbre } from '@/utils/dias';
 // Tres tamaños (columna `tamano` en Supabase):
 //   grande: foto de 320px y nombre más grande, para destacarla
 //   normal: foto de 160px con todos los datos
-//   chica:  foto de 90px y solo nombre, dirección y días (sin badges, precios ni chips)
-// La feria `destacada` (una por mes) además lleva borde y resplandor dorados.
+//   chica:  foto de 90px y solo nombre, dirección y días (sin badges, precios ni estilos)
+// La feria `destacada` (una por mes) va en negro, con recuadro amarillo y la barra
+// "● Feria del mes" arriba.
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
 export function FeriaCard({ feria }: { feria: Feria }) {
+  const fecha = useFechaDeHoy(); // null mientras se arma el sitio: ver el hook
   const cuando = cuandoAbre(feria);
   const grande = feria.tamano === 'grande';
   const chica = feria.tamano === 'chica';
-  const estiloFoto = [
-    styles.imagenPortada,
-    grande && styles.imagenPortadaGrande,
-    chica && styles.imagenPortadaChica,
-  ];
+  const destacada = feria.destacada === true;
+
+  // Colores que cambian en la destacada (card negra)
+  const marco = destacada ? COLORES.amarillo : COLORES.verde;
+  const letra = destacada ? COLORES.papel : COLORES.negro;
+  const letraSecundaria = destacada ? COLORES.grisSobreNegro : COLORES.gris;
+
+  const estado = !chica && fecha ? proximoDia(feria.dias_semana, fecha) : '';
+  const [anio, mes] = fecha ? fecha.split('-').map(Number) : [];
+  // Sin dirección cargada, al menos el barrio
+  const donde = feria.direccion?.trim() || feria.barrio;
 
   return (
     <Link href={{ pathname: '/feria/[slug]', params: { slug: feria.slug } }} asChild>
       {/* Adentro de un Link con asChild, Expo Router pide UN estilo y no una lista:
-          por eso `StyleSheet.flatten` combina el normal y el dorado en uno solo */}
+          por eso `StyleSheet.flatten` combina el normal y el de la destacada en uno solo */}
       <TouchableOpacity
-        style={StyleSheet.flatten([styles.cardFeria, feria.destacada === true && styles.cardDestacada])}
+        style={StyleSheet.flatten([styles.card, destacada && styles.cardDestacada])}
       >
-        {feria.foto_perfil ? (
-          <Image
-            source={{ uri: feria.foto_perfil }}
-            style={estiloFoto}
-            contentFit="cover"
-            transition={200} // aparece con un fundido suave de 0,2 segundos
-            alt={feria.nombre}
-          />
-        ) : (
-          <View style={[estiloFoto, styles.imagenPlaceholder]}>
-            <Text style={styles.sinImagenTexto}>Sin imagen</Text>
+        {destacada && (
+          <View style={styles.barraDelMes}>
+            <Text style={styles.textoBarraDelMes}>● Feria del mes</Text>
+            {fecha ? (
+              <Text style={styles.textoBarraDelMes}>
+                {MESES[mes - 1]} {anio}
+              </Text>
+            ) : null}
           </View>
         )}
 
-        <View style={[styles.cardContenido, chica && styles.cardContenidoChica]}>
-          <View style={[styles.cardHeader, chica && styles.cardHeaderChica]}>
-            <Text
-              style={[
-                styles.nombreFeria,
-                grande && styles.nombreFeriaGrande,
-                chica && styles.nombreFeriaChica,
-              ]}
-            >
-              {feria.nombre}
-            </Text>
-            {!chica && <BadgesFeria feria={feria} tamano="chico" style={styles.badgesCard} />}
-          </View>
-
-          <Text style={styles.infoText}>📍 {feria.direccion} ({feria.barrio})</Text>
-          {cuando ? <Text style={styles.infoText}>🗓️ {cuando}</Text> : null}
-          {!chica && feria.precio && feria.precio.length > 0 && (
-            <Text style={styles.infoText}>🏷️ Precios: {feria.precio.join(', ')}</Text>
+        <View style={[styles.foto, grande && styles.fotoGrande, chica && styles.fotoChica]}>
+          {feria.foto_perfil ? (
+            <Image
+              source={{ uri: feria.foto_perfil }}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+              transition={200} // aparece con un fundido suave de 0,2 segundos
+              alt={feria.nombre}
+            />
+          ) : (
+            <View style={styles.sinImagen}>
+              <Text style={styles.textoSinImagen}>Sin imagen</Text>
+            </View>
           )}
 
-          {/* El Instagram y el WhatsApp no van en la card: están como botones en la ficha */}
+          {/* El recuadro de "detección" y sus etiquetas, encima de la foto */}
+          <View style={[styles.recuadro, { borderColor: marco }]} pointerEvents="none" />
+          {feria.barrio ? (
+            <Etiqueta
+              texto={feria.barrio}
+              fondo={destacada ? 'amarillo' : 'verde'}
+              tamano="chico"
+              style={styles.etiquetaBarrio}
+            />
+          ) : null}
+          {estado ? (
+            <Etiqueta
+              texto={estado}
+              fondo="negro"
+              colorLetra={marco}
+              tamano="chico"
+              style={styles.etiquetaEstado}
+            />
+          ) : null}
+        </View>
+
+        <View style={[styles.contenido, chica && styles.contenidoChica]}>
+          <Text
+            style={[
+              styles.nombre,
+              grande && styles.nombreGrande,
+              chica && styles.nombreChico,
+              { color: letra },
+            ]}
+          >
+            {feria.nombre}
+          </Text>
+
+          <View style={styles.datos}>
+            <Dato titulo="Dónde" valor={donde} color={letra} colorTitulo={letraSecundaria} />
+            {cuando ? (
+              <Dato titulo="Cuándo" valor={cuando} color={letra} colorTitulo={letraSecundaria} />
+            ) : null}
+            {!chica && feria.precio && feria.precio.length > 0 ? (
+              <Dato
+                titulo="Precio"
+                valor={feria.precio.join(' ')}
+                color={letra}
+                colorTitulo={letraSecundaria}
+              />
+            ) : null}
+          </View>
+
+          {!chica && <BadgesFeria feria={feria} tamano="chico" />}
+
+          {/* Los estilos como "#ROPA_POR_KILO". El Instagram y el WhatsApp no van en
+              la card: están como botones en la ficha */}
           {!chica && feria.tipo && feria.tipo.length > 0 && (
-            <View style={styles.tagsContainer}>
+            <View style={styles.estilos}>
               {feria.tipo.map((tipo, index) => (
-                <View key={`${tipo}-${index}`} style={styles.tag}><Text style={styles.tagText}>{tipo}</Text></View>
+                <Text key={`${tipo}-${index}`} style={[styles.estilo, { color: letraSecundaria }]}>
+                  #{tipo.trim().replace(/\s+/g, '_')}
+                </Text>
               ))}
             </View>
           )}
@@ -81,95 +143,160 @@ export function FeriaCard({ feria }: { feria: Feria }) {
   );
 }
 
+// Un renglón de datos: "DÓNDE   Estados Unidos 657"
+function Dato({
+  titulo,
+  valor,
+  color,
+  colorTitulo,
+}: {
+  titulo: string;
+  valor: string;
+  color: string;
+  colorTitulo: string;
+}) {
+  return (
+    <View style={styles.dato}>
+      <Text style={[styles.datoTitulo, { color: colorTitulo }]}>{titulo}</Text>
+      <Text style={[styles.datoValor, { color }]}>{valor}</Text>
+    </View>
+  );
+}
+
+// Margen entre el borde de la foto y el recuadro verde
+const MARGEN_RECUADRO = 12;
+
+// Sin bordes redondeados ni sombras: borde negro de 2px y colores planos.
 const styles = StyleSheet.create({
-  cardFeria: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+  card: {
+    backgroundColor: COLORES.blanco,
+    borderWidth: BORDE,
+    borderColor: COLORES.negro,
     marginBottom: 16,
-    // Sombra sutil multiplataforma (iOS, Android y web) para despegar la card del fondo
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04)',
   },
-  // Dorado: un aro de 2px y un resplandor, los dos hechos con sombra (boxShadow).
-  // Así no cambia el tamaño de la card ni hay que tocar las esquinas de la foto.
   cardDestacada: {
-    boxShadow: '0 0 0 2px #D4AF37, 0 4px 18px rgba(212, 175, 55, 0.55)',
+    backgroundColor: COLORES.negro,
   },
-  imagenPortada: {
-    width: '100%',
+  barraDelMes: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: COLORES.amarillo,
+    borderBottomWidth: BORDE,
+    borderBottomColor: COLORES.negro,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  textoBarraDelMes: {
+    fontFamily: FUENTES.monoNegrita,
+    fontSize: 12,
+    color: COLORES.negro,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  foto: {
     height: 160,
-    backgroundColor: '#EDF2F7', // gris de fondo mientras la foto carga
-    // Redondeamos solo la imagen (en vez de overflow: 'hidden' en la card) para no recortar la sombra
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
+    backgroundColor: COLORES.grisClaro, // de fondo mientras la foto carga
+    overflow: 'hidden',
   },
-  imagenPortadaGrande: {
+  fotoGrande: {
     height: 320, // el doble que la normal
   },
-  imagenPortadaChica: {
+  fotoChica: {
     height: 90,
   },
-  imagenPlaceholder: {
-    backgroundColor: '#EDF2F7',
+  sinImagen: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  cardContenido: {
-    padding: 16,
+  textoSinImagen: {
+    fontFamily: FUENTES.mono,
+    fontSize: 12,
+    color: COLORES.gris,
+    textTransform: 'uppercase',
   },
-  cardContenidoChica: {
-    paddingVertical: 10,
+  recuadro: {
+    position: 'absolute',
+    top: MARGEN_RECUADRO,
+    left: MARGEN_RECUADRO,
+    right: MARGEN_RECUADRO,
+    bottom: MARGEN_RECUADRO,
+    borderWidth: BORDE,
+  },
+  // El barrio, pegado a la esquina de arriba del recuadro
+  etiquetaBarrio: {
+    position: 'absolute',
+    top: MARGEN_RECUADRO,
+    left: MARGEN_RECUADRO,
+    maxWidth: '75%',
+  },
+  // Cuándo abre, en la esquina de abajo
+  etiquetaEstado: {
+    position: 'absolute',
+    right: MARGEN_RECUADRO,
+    bottom: MARGEN_RECUADRO,
+  },
+  contenido: {
+    paddingHorizontal: 14,
+    paddingTop: 14,
+    paddingBottom: 16,
+    gap: 10,
+  },
+  contenidoChica: {
     paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 12,
+    gap: 6,
   },
-  cardHeader: {
+  nombre: {
+    fontFamily: FUENTES.textoNegrita,
+    fontSize: 21,
+    lineHeight: 23,
+    letterSpacing: -0.4,
+    textTransform: 'uppercase',
+  },
+  nombreGrande: {
+    fontSize: 28,
+    lineHeight: 30,
+  },
+  nombreChico: {
+    fontSize: 16,
+    lineHeight: 18,
+  },
+  datos: {
+    gap: 4,
+  },
+  dato: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 8,
+    gap: 8,
   },
-  cardHeaderChica: {
-    marginBottom: 4,
+  datoTitulo: {
+    fontFamily: FUENTES.mono,
+    fontSize: 12,
+    lineHeight: 16,
+    width: 52,
+    textTransform: 'uppercase',
   },
-  nombreFeria: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1A202C',
+  datoValor: {
+    fontFamily: FUENTES.mono,
+    fontSize: 12,
+    lineHeight: 16,
     flex: 1,
-    marginRight: 8,
   },
-  nombreFeriaGrande: {
-    fontSize: 22,
-  },
-  nombreFeriaChica: {
-    fontSize: 15,
-  },
-  // Badges de la card: a la derecha del nombre
-  badgesCard: {
-    justifyContent: 'flex-end',
-    flexShrink: 1,
-  },
-  infoText: {
-    fontSize: 13,
-    color: '#4A5568',
-    marginBottom: 4,
-  },
-  tagsContainer: {
+  estilos: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
-    marginTop: 8,
+    columnGap: 10,
+    rowGap: 4,
   },
-  tag: {
-    backgroundColor: '#EDF2F7',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 16,
-  },
-  tagText: {
+  estilo: {
+    fontFamily: FUENTES.mono,
     fontSize: 11,
-    color: '#4A5568',
-    fontWeight: '600',
-  },
-  sinImagenTexto: {
-    color: '#A0AEC0',
+    lineHeight: 15,
+    textTransform: 'uppercase',
   },
 });

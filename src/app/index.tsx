@@ -17,6 +17,7 @@ import { GrillaFerias } from '@/components/grilla-ferias';
 import { MapaFerias } from '@/components/mapa-ferias';
 import { useFerias } from '@/hooks/use-ferias';
 import { useFiltros } from '@/hooks/use-filtros';
+import { BORDE, COLORES, FUENTES } from '@/utils/tema';
 
 // La home: trae las ferias, aplica los filtros y muestra el encabezado con la lista
 // (grilla en la web) o el mapa. Cada parte vive en su archivo:
@@ -42,7 +43,7 @@ export default function HomeScreen() {
 
   const emptyList = (
     <View style={styles.emptyContainer}>
-      <Text style={styles.emptyTexto}>No encontramos ferias que coincidan con esos filtros.</Text>
+      <Text style={styles.emptyTexto}>Ninguna feria detectada con esos filtros.</Text>
       <TouchableOpacity style={styles.botonLimpiarEmpty} onPress={filtros.limpiar}>
         <Text style={styles.textoLimpiarEmpty}>Limpiar filtros</Text>
       </TouchableOpacity>
@@ -52,7 +53,13 @@ export default function HomeScreen() {
   // En la vista Lista el encabezado va adentro de lo que se scrollea (así en el celu
   // no ocupa media pantalla todo el tiempo); en la vista Mapa queda fijo arriba.
   const encabezado = (
-    <EncabezadoHome filtros={filtros} vista={vistaActual} onCambiarVista={cambiarVista} />
+    <EncabezadoHome
+      filtros={filtros}
+      total={ferias.length}
+      cargando={cargando}
+      vista={vistaActual}
+      onCambiarVista={cambiarVista}
+    />
   );
 
   return (
@@ -62,8 +69,8 @@ export default function HomeScreen() {
         <>
           {encabezado}
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#3182CE" />
-            <Text style={styles.loadingTexto}>Cargando ferias desde la nube...</Text>
+            <ActivityIndicator size="large" color={COLORES.negro} />
+            <Text style={styles.loadingTexto}>Buscando ferias…</Text>
           </View>
         </>
       ) : vistaActual === 'lista' ? (
@@ -109,7 +116,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F7',
+    backgroundColor: COLORES.papel,
   },
   loadingContainer: {
     flex: 1,
@@ -118,8 +125,10 @@ const styles = StyleSheet.create({
   },
   loadingTexto: {
     marginTop: 12,
-    color: '#718096',
-    fontSize: 14,
+    fontFamily: FUENTES.mono,
+    fontSize: 13,
+    color: COLORES.gris,
+    textTransform: 'uppercase',
   },
   listaContainer: {
     padding: 16,
@@ -140,20 +149,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   emptyTexto: {
-    fontSize: 14,
-    color: '#718096',
+    fontFamily: FUENTES.mono,
+    fontSize: 13,
+    color: COLORES.gris,
     textAlign: 'center',
+    textTransform: 'uppercase',
     marginBottom: 12,
   },
   botonLimpiarEmpty: {
-    backgroundColor: '#3182CE',
+    backgroundColor: COLORES.blanco,
+    borderWidth: BORDE,
+    borderColor: COLORES.negro,
     paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   textoLimpiarEmpty: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-    fontSize: 12,
+    fontFamily: FUENTES.monoNegrita,
+    fontSize: 13,
+    color: COLORES.negro,
+    textTransform: 'uppercase',
   },
 });
