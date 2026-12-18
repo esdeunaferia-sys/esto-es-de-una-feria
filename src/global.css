@@ -30,6 +30,18 @@
     font-size: 60px;
     line-height: 64px;
   }
+  /* En la vista Mapa, el título más chico para dejarle lugar al mapa */
+  #titulo-mapa-1,
+  #titulo-mapa-2 {
+    font-size: 44px;
+    line-height: 48px;
+  }
+  /* El mapa alineado con el encabezado: 32px de margen, y centrado
+     en 1216px de ancho en pantallas muy grandes */
+  #marco-mapa {
+    margin-left: max(32px, calc((100% - 1216px) / 2));
+    margin-right: max(32px, calc((100% - 1216px) / 2));
+  }
   #titulo-corrida {
     margin-left: 72px;
   }

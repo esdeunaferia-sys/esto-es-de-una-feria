@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import { armarHtmlMapa, conCoordenadas, slugDelMensajeDelMapa } from '@/components/mapa-html';
+import { useFechaDeHoy } from '@/hooks/use-fecha-de-hoy';
 import type { Feria } from '@/types/feria';
 
 // Mapa del CELU (iOS/Android): el HTML de Leaflet va adentro de un WebView.
@@ -10,13 +11,14 @@ import type { Feria } from '@/types/feria';
 // así la web no carga el código del WebView.)
 export function MapaFerias({ ferias, feriaAbierta }: { ferias: Feria[]; feriaAbierta?: string }) {
   const router = useRouter();
+  const fecha = useFechaDeHoy(); // para el "● Abre hoy" del globito
 
   return (
     <WebView
       // Si cambian las ferias (filtros), la `key` cambia y el mapa se rearma de cero
       key={conCoordenadas(ferias).map((f) => f.id).join(',') + (feriaAbierta ?? '')}
       originWhitelist={['*']}
-      source={{ html: armarHtmlMapa(ferias, feriaAbierta) }}
+      source={{ html: armarHtmlMapa(ferias, feriaAbierta, fecha) }}
       style={styles.mapa}
       onMessage={(evento) => {
         // En el celu el mensaje llega como texto: lo convertimos de vuelta

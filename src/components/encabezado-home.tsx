@@ -31,6 +31,9 @@ const LINK_INSTAGRAM = 'https://instagram.com/estoesdeunaferia';
 export function EncabezadoHome({ filtros, total, cargando, vista, onCambiarVista }: Props) {
   const { totalActivos, panelAbierto } = filtros;
   const cantidad = filtros.feriasFiltradas.length;
+  // En la vista Mapa el encabezado queda fijo arriba: título más chico y sin el link
+  // de Instagram de abajo, para dejarle más lugar al mapa.
+  const enMapa = vista === 'mapa';
 
   // Cada opción marcada, con su texto y cómo quitarla
   const activos = filtros.grupos.flatMap((grupo) =>
@@ -70,12 +73,18 @@ export function EncabezadoHome({ filtros, total, cargando, vista, onCambiarVista
         <View style={styles.titulo}>
           <View role="heading" aria-level={1} style={styles.franjas}>
             <View style={[styles.franja, styles.franjaVerde]}>
-              <Text style={styles.textoTitulo} nativeID="titulo-1">
+              <Text
+                style={[styles.textoTitulo, enMapa && styles.textoTituloMapa]}
+                nativeID={enMapa ? 'titulo-mapa-1' : 'titulo-1'}
+              >
                 Esto es de
               </Text>
             </View>
             <View style={[styles.franja, styles.franjaRosa]} nativeID="titulo-corrida">
-              <Text style={styles.textoTitulo} nativeID="titulo-2">
+              <Text
+                style={[styles.textoTitulo, enMapa && styles.textoTituloMapa]}
+                nativeID={enMapa ? 'titulo-mapa-2' : 'titulo-2'}
+              >
                 una feria
               </Text>
             </View>
@@ -86,9 +95,11 @@ export function EncabezadoHome({ filtros, total, cargando, vista, onCambiarVista
             style={styles.lema}
           />
           {/* En la web es un <a> de verdad; en el celu abre Instagram */}
-          <Link href={LINK_INSTAGRAM} target="_blank" style={styles.linkInstagram}>
-            Guía por @estoesdeunaferia ↗
-          </Link>
+          {!enMapa && (
+            <Link href={LINK_INSTAGRAM} target="_blank" style={styles.linkInstagram}>
+              Guía por @estoesdeunaferia ↗
+            </Link>
+          )}
         </View>
 
         {/* 3. Fila de controles */}
@@ -283,6 +294,10 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
     color: COLORES.negro,
     textTransform: 'uppercase',
+  },
+  textoTituloMapa: {
+    fontSize: 26,
+    lineHeight: 30,
   },
   lema: {
     marginTop: 10,

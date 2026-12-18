@@ -106,7 +106,10 @@ export default function HomeScreen() {
         // Vista Mapa: encabezado fijo arriba y el mapa ocupa el resto
         <>
           {encabezado}
-          <MapaFerias ferias={feriasFiltradas} feriaAbierta={feria} />
+          {/* El mapa va en una caja con borde negro, con el mismo ancho máximo que el encabezado */}
+          <View style={styles.marcoMapa} nativeID="marco-mapa">
+            <MapaFerias ferias={feriasFiltradas} feriaAbierta={feria} />
+          </View>
         </>
       )}
     </SafeAreaView>
@@ -129,6 +132,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: COLORES.gris,
     textTransform: 'uppercase',
+  },
+  marcoMapa: {
+    flex: 1,
+    // En la compu, global.css lo alinea con el encabezado (#marco-mapa)
+    marginHorizontal: 16,
+    marginBottom: 16,
+    borderWidth: BORDE,
+    borderColor: COLORES.negro,
+    overflow: 'hidden',
   },
   listaContainer: {
     padding: 16,

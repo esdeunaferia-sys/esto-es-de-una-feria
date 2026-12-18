@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
 import { armarHtmlMapa, slugDelMensajeDelMapa } from '@/components/mapa-html';
+import { useFechaDeHoy } from '@/hooks/use-fecha-de-hoy';
 import type { Feria } from '@/types/feria';
 
 // Mapa de la WEB: el HTML de Leaflet va adentro de un <iframe>.
@@ -9,6 +10,7 @@ import type { Feria } from '@/types/feria';
 export function MapaFerias({ ferias, feriaAbierta }: { ferias: Feria[]; feriaAbierta?: string }) {
   const router = useRouter();
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const fecha = useFechaDeHoy(); // para el "● Abre hoy" del globito
 
   // Al tocar "Ver feria →" el iframe manda un mensaje. Solo aceptamos los que vienen
   // de NUESTRO iframe (ignoramos los de cualquier otra ventana o extensión).
@@ -26,7 +28,7 @@ export function MapaFerias({ ferias, feriaAbierta }: { ferias: Feria[]; feriaAbi
   return (
     <iframe
       ref={iframeRef}
-      srcDoc={armarHtmlMapa(ferias, feriaAbierta)} // si cambian las ferias (filtros), el mapa se rearma
+      srcDoc={armarHtmlMapa(ferias, feriaAbierta, fecha)} // si cambian las ferias (filtros), el mapa se rearma
       style={{ width: '100%', height: '100%', border: 'none' }}
       title="Mapa de Ferias"
     />
