@@ -157,6 +157,12 @@ Raíz: `C:\Users\Brian\esto-es-de-una-feria\` (Windows 11, Node v22, npm 10).
 - Filtros en la URL (para compartir un link ya filtrado).
 - Separar "Tipo" en "A quién va dirigida" (mujer, hombre, unisex) y "Estilo": hoy elegir *mujer + vintage* trae las de mujer **o** vintage.
 - Personalizar nombre, ícono, favicon y splash en `app.json` (siguen los de Expo).
+- **Avisos de `npm audit`** (revisado el 2026-12-18, se decidió no hacer nada por ahora): 16 avisos (2 críticos, 9 altos, 5 moderados), ninguno es un riesgo real para el sitio publicado.
+  - **Herramientas que solo corren en la compu** (nunca llegan al sitio): `cross-spawn` (ESLint y Expo CLI), `ws`, `semver`, `minimatch` (servidor de desarrollo y Expo), `terser` (comprime el código al armar el sitio), `zod` (ESLint).
+  - **Partes de Firebase que no se usan:** `@grpc/grpc-js` (Firestore) y `websocket-driver` (Realtime Database). Solo se usa Analytics; verificado que ese código no está en el JS de `dist/`.
+  - **El único que llega al sitio:** `decode-uri-component` (lo usa `expo-router` vía `query-string` para leer las direcciones). Un link armado con `%` raros puede congelar la pestaña de quien lo abre; no roba datos ni afecta a nadie más. Se arregla con `expo-router` 58, o sea al pasar al **SDK 58** (ver "Próximo").
+  - **No correr `npm audit fix --force`:** instalaría `expo@52` y `expo-router@58`, versiones que no son del SDK 57, y rompería el proyecto. `npm audit fix` sin `--force` es seguro (sube solo lo que no rompe nada y cambia solo `package-lock.json`) pero gana poco: verificarlo con `tsc`, lint, `npm run build` y el navegador antes de publicar.
+  - Al pasar al SDK 58, volver a correr `npm audit` y ver qué queda.
 
 ---
 
